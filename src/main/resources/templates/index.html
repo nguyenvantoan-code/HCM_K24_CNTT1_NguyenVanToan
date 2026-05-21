@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Hệ Thống Quản Lý Y Tế Số</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body class="bg-slate-50 min-h-screen">
+<nav class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shadow-sm">
+  <span class="text-xl font-bold text-blue-600">Smart Healthcare Platform</span>
+
+  <div class="flex items-center space-x-4" th:if="${profile != null}">
+    <span class="text-sm font-medium text-slate-700">
+        Xin chào, <span class="font-bold text-slate-900" th:text="${profile.fullName}">Người dùng</span>
+    </span>
+    <span class="text-xs bg-blue-100 text-blue-800 font-semibold px-2.5 py-0.5 rounded" th:text="${profile.role}">ROLE</span>
+
+    <a href="/profile" class="text-sm bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-slate-700 transition">Hồ sơ của tôi</a>
+
+    <form th:action="@{/logout}" method="POST" class="inline">
+      <button type="submit" class="text-sm bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg transition">Đăng xuất</button>
+    </form>
+  </div>
+
+  <div class="flex items-center space-x-3" th:if="${profile == null}">
+    <a href="/login" class="text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-semibold shadow-sm transition">
+      <i class="material-icons-round text-sm align-middle mr-1">login</i>Đăng nhập hệ thống
+    </a>
+    <a href="/register" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-medium transition">
+      Đăng ký
+    </a>
+  </div>
+</nav>
+
+<div class="max-w-5xl mx-auto mt-16 px-4 text-center">
+  <h1 class="text-4xl font-extrabold text-slate-800 mb-4 tracking-tight">Nền tảng Y tế Số Toàn diện</h1>
+  <p class="text-slate-500 max-w-xl mx-auto mb-12 text-sm leading-relaxed">Hệ thống Monolithic kết nối Bệnh nhân, Bác sĩ và Quản trị viên tối ưu hóa quy trình đặt lịch khám chữa bệnh và cấp phát thuốc.</p>
+
+  <div th:if="${profile != null && (profile.role == 'ROLE_ADMIN' || profile.role == 'ADMIN')}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 text-left">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Tổng Bệnh Nhân</p>
+        <div class="text-2xl font-black text-slate-800" th:text="${totalPatients != null ? totalPatients : 0}">0</div>
+      </div>
+      <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+        <i class="material-icons-round text-2xl">people</i>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Tổng Bác Sĩ</p>
+        <div class="text-2xl font-black text-slate-800" th:text="${totalDoctors != null ? totalDoctors : 0}">0</div>
+      </div>
+      <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+        <i class="material-icons-round text-2xl">medication</i>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Tổng Ca Khám</p>
+        <div class="text-2xl font-black text-slate-800" th:text="${totalAppointments != null ? totalAppointments : 0}">0</div>
+      </div>
+      <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+        <i class="material-icons-round text-2xl">assignment</i>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Ca Chờ Khám</p>
+        <div class="text-2xl font-black text-slate-800" th:text="${pendingAppointments != null ? pendingAppointments : 0}">0</div>
+      </div>
+      <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+        <i class="material-icons-round text-2xl">pending_actions</i>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col justify-between hover:shadow-md transition-all duration-300">
+      <div>
+        <div class="w-12 h-12 bg-blue-50 text-blue-600 flex items-center justify-center rounded-xl font-bold mb-4 shadow-sm border border-blue-100">
+          <i class="material-icons-round text-2xl">assignment_ind</i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">Phân hệ Bệnh nhân</h3>
+        <p class="text-xs text-slate-400 mb-6 leading-relaxed">Đăng ký lịch hẹn khám bệnh trực tuyến theo slot giờ chủ động và tra cứu Sổ sức khỏe điện tử liên kết.</p>
+      </div>
+      <a href="/patient/dashboard" class="block w-full bg-blue-600 hover:bg-blue-700 text-white text-center font-semibold py-2.5 rounded-xl text-xs shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-200">Truy cập Dashboard</a>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col justify-between hover:shadow-md transition-all duration-300">
+      <div>
+        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 flex items-center justify-center rounded-xl font-bold mb-4 shadow-sm border border-emerald-100">
+          <i class="material-icons-round text-2xl">healing</i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">Phân hệ Bác sĩ</h3>
+        <p class="text-xs text-slate-400 mb-6 leading-relaxed">Không gian tiếp nhận danh sách ca chờ khám lâm sàng, chẩn đoán triệu chứng và trực tiếp kê toa đơn thuốc động.</p>
+      </div>
+      <a href="/doctor/dashboard" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white text-center font-semibold py-2.5 rounded-xl text-xs shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-200">Vào phòng khám</a>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-indigo-100 bg-gradient-to-b from-white to-indigo-50/20 flex flex-col justify-between hover:shadow-md transition-all duration-300 relative overflow-hidden group">
+      <div class="absolute top-0 right-0 bg-indigo-500 text-white text-[9px] font-bold px-3 py-0.5 rounded-bl-lg tracking-wider uppercase shadow-sm">Logistics</div>
+
+      <div>
+        <div class="w-12 h-12 bg-indigo-50 text-indigo-600 flex items-center justify-center rounded-xl font-bold mb-4 shadow-sm border border-indigo-100 group-hover:animate-pulse">
+          <i class="material-icons-round text-2xl">inventory</i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">Quản trị & Dược kho</h3>
+        <p class="text-xs text-slate-400 mb-6 leading-relaxed">Cấu hình danh mục thuốc đầu vào bệnh viện, tiếp nhận lệnh chỉ định và khấu trừ số lượng tồn kho tự động.</p>
+      </div>
+
+      <div class="space-y-2">
+        <a href="/admin/doctors/create" class="flex items-center justify-center gap-1 w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold py-2 rounded-xl text-xs transition duration-200 border border-indigo-100 shadow-sm">
+          <i class="material-icons-round text-sm">person_add</i>
+          <span>Cấp tài khoản Bác sĩ</span>
+        </a>
+
+        <a href="/admin/medicines" class="flex items-center justify-center gap-1 w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 rounded-xl text-xs transition duration-200">
+          <i class="material-icons-round text-sm">auto_stories</i>
+          <span>Quản lý Danh mục Thuốc</span>
+        </a>
+
+        <a href="/admin/inventory/dispense" class="flex items-center justify-center gap-1 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-xs shadow-sm hover:scale-[1.01] active:scale-[0.99] transition-all duration-200">
+          <i class="material-icons-round text-sm">local_shipping</i>
+          <span>Duyệt Cấp phát Thuốc</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

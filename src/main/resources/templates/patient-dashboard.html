@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Bệnh nhân - Đặt lịch khám bệnh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body class="bg-slate-50 min-h-screen p-8">
+
+<div class="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+
+    <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+        <h1 class="text-2xl font-bold text-blue-600">Phân hệ quản lý lịch hẹn Bệnh nhân</h1>
+        <a href="/" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium transition">&larr; Quay lại Trang chủ</a>
+    </div>
+
+    <div th:if="${param.success}" class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-sm font-medium shadow-sm flex items-center gap-2">
+        <i class="material-icons-round text-base">check_circle</i> ✓ Chúc mừng! Lịch hẹn của bạn đã được ghi nhận vào hệ thống thành công. Vui lòng đến đúng giờ hẹn!
+    </div>
+    <div th:if="${param.cancelSuccess}" class="p-4 bg-amber-50 border border-amber-200 text-amber-700 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm">
+        <i class="material-icons-round text-base">check_circle</i> ✓ Hủy lịch hẹn và giải phóng khung giờ thành công! Khung giờ này đã sẵn sàng cho bệnh nhân khác.
+    </div>
+    <div th:if="${param.error}" class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-medium shadow-sm flex items-center gap-2">
+        <i class="material-icons-round text-base">error_outline</i> ✕ Lỗi xử lý: <span th:text="${param.error}">Thông tin lỗi</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="md:col-span-2 bg-gradient-to-r from-blue-600 to-indigo-600 p-6 rounded-2xl text-white shadow-sm flex items-center justify-between">
+            <div class="space-y-1">
+                <h2 class="text-lg font-bold flex items-center gap-1.5">
+                    <span class="material-icons-round text-amber-300">waving_hand</span>
+                    Xin chào Bệnh nhân!
+                </h2>
+                <p class="text-xs text-blue-100 max-w-md">Chào mừng bạn đến với Hệ thống Sức khỏe Thông minh. Bạn có thể chủ động đăng ký lịch hẹn trực tuyến hoặc tra cứu toàn bộ đơn thuốc của mình.</p>
+            </div>
+            <i class="material-icons-round text-5xl text-blue-500/30 hidden sm:block">analytics</i>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border-2 border-dashed border-indigo-200 hover:border-indigo-500 bg-indigo-50/30 transition-all duration-300 flex flex-col justify-between group">
+            <div class="flex items-start gap-3">
+                <div class="p-2.5 bg-indigo-100 text-indigo-600 rounded-xl group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300">
+                    <i class="material-icons-round text-xl">history_edu</i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-800 text-sm">Sổ sức khỏe điện tử</h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Xem chẩn đoán bác sĩ, lịch sử khám và toa thuốc chỉ định.</p>
+                </div>
+            </div>
+
+            <a href="/patient/history"
+               class="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-xl text-center text-xs shadow-sm hover:shadow group-hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 flex justify-center items-center gap-1">
+                <span>Tra cứu Hồ sơ Y tế</span>
+                <i class="material-icons-round text-sm group-hover:translate-x-1 transition-transform">arrow_forward</i>
+            </a>
+        </div>
+    </div>
+
+    <hr class="border-slate-100" />
+
+    <div class="space-y-3">
+        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="material-icons-round text-sm text-blue-500">calendar_today</i>
+            Lịch hẹn khám bệnh đang chờ của bạn
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div th:each="myApp : ${myAppointments}" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex justify-between items-center hover:border-blue-300 transition duration-200">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-800" th:text="'Mã ca: #' + ${myApp.id}">#1</span>
+                        <span class="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.2 rounded-md">Chờ khám</span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium flex items-center gap-1">
+                        <i class="material-icons-round text-xs text-slate-400">calendar_today</i>
+                        <span th:text="${myApp.appointmentDate}">2026-05-22</span>
+                        <i class="material-icons-round text-xs text-slate-400 ml-1">schedule</i>
+                        <span th:text="${myApp.timeSlot}">08:00:00</span>
+                    </p>
+                    <p class="text-xs text-slate-600">
+                        Bác sĩ trực: <strong th:text="${myApp.doctor.user.profile != null ? myApp.doctor.user.profile.fullName : myApp.doctor.user.username}">BS Hùng</strong>
+                    </p>
+                </div>
+
+                <form th:action="@{/patient/dashboard/cancel/{id}(id=${myApp.id})}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch hẹn này để giải phóng khung giờ không?')">
+                    <button type="submit" class="text-xs bg-red-50 hover:bg-red-500 text-red-600 hover:text-white px-3 py-2 rounded-lg font-semibold border border-red-100 transition shadow-sm flex items-center gap-0.5">
+                        <i class="material-icons-round text-sm">cancel</i>
+                        Hủy lịch
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(myAppointments)}" class="p-5 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-400">
+            Hiện tại bạn chưa đăng ký lịch hẹn khám nào đang chờ xử lý.
+        </div>
+    </div>
+
+    <hr class="border-slate-100" />
+
+    <div class="bg-slate-50/60 p-6 rounded-2xl border border-slate-100 shadow-inner">
+        <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-1">
+            <i class="material-icons-round text-blue-500 text-lg">add_task</i>
+            Đăng ký lịch khám bệnh trực tuyến mới
+        </h3>
+
+        <form th:action="@{/patient/dashboard/book}" th:object="${appointmentRequest}" method="POST" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Bước 1: Chọn Chuyên khoa tâm lý/lâm sàng</label>
+                    <select id="specialtySelect" onchange="loadDoctors()" required class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-blue-500 text-sm">
+                        <option value="">-- Click để chọn chuyên khoa --</option>
+                        <option th:each="spec : ${specialties}" th:value="${spec.id}" th:text="${spec.name}">Nội tổng quát</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Bước 2: Chọn Bác sĩ phụ trách trực ca</label>
+                    <select th:field="*{doctorId}" id="doctorSelect" required disabled class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-400 focus:ring-2 focus:ring-blue-500 text-sm">
+                        <option value="">-- Vui lòng chọn chuyên khoa trước --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Bước 3: Chọn Ngày đăng ký khám</label>
+                    <input type="date" th:field="*{appointmentDate}" id="appointmentDate" required class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-blue-500 text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Bước 4: Chọn Khung giờ (Thời gian Slot)</label>
+                    <select th:field="*{timeSlot}" required class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-blue-500 text-sm">
+                        <option value="">-- Click chọn ca thời gian --</option>
+                        <option value="08:00:00">08:00 - 09:00 (Sáng)</option>
+                        <option value="09:00:00">09:00 - 10:00 (Sáng)</option>
+                        <option value="10:00:00">10:00 - 11:00 (Sáng)</option>
+                        <option value="14:00:00">14:00 - 15:00 (Chiều)</option>
+                        <option value="15:00:00">15:00 - 16:00 (Chiều)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md hover:shadow-lg transition-all text-sm tracking-wide">
+                Xác nhận hoàn tất đăng ký lịch hẹn
+            </button>
+        </form>
+    </div>
+</div>
+
+<div th:if="${not #lists.isEmpty(myAppointments)}" style="display: none;">
+    <input type="hidden" id="mailAppId" th:value="${myAppointments[0].id}" />
+    <input type="hidden" id="mailAppDate" th:value="${myAppointments[0].appointmentDate}" />
+    <input type="hidden" id="mailAppSlot" th:value="${myAppointments[0].timeSlot}" />
+    <input type="hidden" id="mailAppDoctor" th:value="${myAppointments[0].doctor.user.profile != null ? myAppointments[0].doctor.user.profile.fullName : myAppointments[0].doctor.user.username}" />
+    <input type="hidden" id="mailAppPatient" th:value="${myAppointments[0].patient.profile != null ? myAppointments[0].patient.profile.fullName : myAppointments[0].patient.username}" />
+    <input type="hidden" id="mailAppEmail" th:value="${myAppointments[0].patient.profile != null ? myAppointments[0].patient.profile.email : ''}" />
+</div>
+
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+    if (typeof emailjs !== 'undefined') {
+        emailjs.init({
+          publicKey: "XuT8M4PUQDcNoAYtl",
+        });
+    }
+
+    const dateInput = document.getElementById('appointmentDate');
+    if (dateInput) {
+        dateInput.min = new Date().toISOString().split("T")[0];
+    }
+
+    function loadDoctors() {
+        const specialtyId = document.getElementById("specialtySelect").value;
+        const doctorSelect = document.getElementById("doctorSelect");
+
+        if (!specialtyId) {
+            doctorSelect.innerHTML = '<option value="">-- Vui lòng chọn chuyên khoa trước --</option>';
+            doctorSelect.disabled = true;
+            doctorSelect.classList.add("bg-slate-100", "text-slate-400");
+            return;
+        }
+
+        fetch(`/api/patient/doctors-by-specialty?specialtyId=${specialtyId}`)
+            .then(response => response.json())
+            .then(data => {
+                doctorSelect.innerHTML = '<option value="">-- Chọn bác sĩ trực ca --</option>';
+
+                if (data.length === 0) {
+                    doctorSelect.innerHTML = '<option value="">Hiện tại chuyên khoa này chưa có bác sĩ trực ca</option>';
+                } else {
+                    data.forEach(doc => {
+                        const option = document.createElement("option");
+                        option.value = doc.id;
+                        option.text = `${doc.fullName} (${doc.degree})`;
+                        doctorSelect.appendChild(option);
+                    });
+                }
+
+                doctorSelect.disabled = false;
+                doctorSelect.classList.remove("bg-slate-100", "text-slate-400");
+            })
+            .catch(error => {
+                console.error(error);
+            });
+    }
+
+    window.addEventListener('DOMContentLoaded', (event) => {
+        const urlParams = new URLSearchParams(window.location.search);
+
+        if (urlParams.get('success') === 'true' && typeof emailjs !== 'undefined') {
+            console.log(" [ASYNC] Kích hoạt EmailJS...");
+
+            const idEl = document.getElementById('mailAppId');
+
+            if (idEl) {
+                const templateParams = {
+                    appointment_id: idEl.value,
+                    appointment_date: document.getElementById('mailAppDate').value,
+                    time_slot: document.getElementById('mailAppSlot').value,
+                    doctor_name: document.getElementById('mailAppDoctor').value,
+                    patient_name: document.getElementById('mailAppPatient').value,
+                    to_email: document.getElementById('mailAppEmail').value
+                };
+
+                emailjs.send('service_x2qfjnn', 'template_metx1pd', templateParams)
+                    .then((response) => {
+                        console.log(' [EMAILJS SUCCESS]', response.status, response.text);
+                    }, (error) => {
+                        console.error(' [EMAILJS FAILED]', error);
+                    });
+            }
+        }
+    });
+</script>
+</body>
+</html>

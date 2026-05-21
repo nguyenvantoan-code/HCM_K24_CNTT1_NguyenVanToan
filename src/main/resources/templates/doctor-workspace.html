@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Bác sĩ - Không gian làm việc</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body class="bg-slate-50 min-h-screen p-8">
+
+<div class="max-w-7xl mx-auto space-y-8">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold text-emerald-600">Không gian làm việc của Bác sĩ </h1>
+            <p class="text-sm text-slate-500 mt-1">Hệ thống tiếp nhận ca khám bệnh & Quản lý tính toàn vẹn dữ liệu đơn thuốc</p>
+        </div>
+        <a href="/" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium">&larr; Quay lại Trang chủ</a>
+    </div>
+
+    <div th:if="${param.success}" class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-sm font-medium shadow-sm">
+        ✓ Lưu hồ sơ bệnh án và xuất đơn thuốc thành công! Trạng thái lịch khám đã được cập nhật.
+    </div>
+    <div th:if="${param.error}" class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-medium shadow-sm">
+        ✕ <strong>Hệ thống đã Rollback hoàn toàn:</strong> <span th:text="${param.error}">Lỗi lưu trữ</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+        <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-fit">
+            <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                Danh sách ca đang Chờ khám
+            </h3>
+
+            <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+
+                <div th:each="app : ${pendingAppointments}"
+                     class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 hover:border-emerald-300 hover:bg-emerald-50/30 hover:shadow-md active:scale-[0.99] transition-all duration-300 cursor-pointer group"
+                     th:data-id="${app.id}"
+                     th:data-name="${app?.patient?.profile != null ? app.patient.profile.fullName : (app?.patient?.username != null ? app.patient.username : 'Bệnh nhân #' + app.id)}"
+                     onclick="selectAppointment(this)">
+
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-400 group-hover:text-emerald-600 transition" th:text="'Mã ca: #' + ${app.id}">#1</span>
+                        <span class="text-xs px-2.5 py-1 bg-amber-50 text-amber-700 rounded-lg font-semibold border border-amber-200/60 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                            Chờ khám
+                        </span>
+                    </div>
+
+                    <h4 class="font-bold text-slate-800 mt-3 text-sm group-hover:text-emerald-700 transition"
+                        th:text="${app?.patient?.profile != null ? app.patient.profile.fullName : (app?.patient?.username != null ? app.patient.username : 'Bệnh nhân ẩn danh')}">Tên bệnh nhân</h4>
+
+                    <div class="flex gap-4 mt-3 text-xs text-slate-500 border-t border-slate-100/70 pt-2">
+                        <span class="flex items-center gap-1 font-medium bg-white px-2 py-1 rounded-md border border-slate-200/60 shadow-sm">
+                            <i class="material-icons-round text-slate-400 text-sm">calendar_today</i>
+                            <span th:text="${app.appointmentDate}">Ngày</span>
+                        </span>
+                        <span class="flex items-center gap-1 font-medium bg-white px-2 py-1 rounded-md border border-slate-200/60 shadow-sm">
+                            <i class="material-icons-round text-slate-400 text-sm">schedule</i>
+                            <span th:text="${app.timeSlot}">Giờ</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(pendingAppointments)}" class="text-center py-8 text-slate-400 text-sm">
+                    Hiện tại không có ca khám nào đang chờ xử lý.
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">Xử lý chẩn đoán lâm sàng</h3>
+
+            <form th:action="@{/doctor/examination/submit}" th:object="${examRequest}" method="POST" class="space-y-6">
+                <input type="hidden" th:field="*{appointmentId}" id="submitAppId" required />
+
+                <div class="p-3 bg-slate-100 rounded-xl text-xs text-slate-600 font-medium flex items-center gap-1.5 border border-slate-200/50 shadow-inner" id="patientInfoAlert">
+                    <i class="material-icons-round text-slate-400 text-base">info</i>
+                    <span>Vui lòng chọn một ca khám ở danh sách bên trái để bắt đầu nhập liệu.</span>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">1. Triệu chứng lâm sàng / Kết luận chẩn đoán</label>
+                    <textarea th:field="*{symptoms}" id="symptomsField" required disabled rows="3"
+                              class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-400 focus:ring-2 focus:ring-emerald-500 text-sm"
+                              placeholder="Nhập chi tiết các triệu chứng của bệnh nhân..."></textarea>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-sm font-semibold text-slate-700">2. Đơn thuốc chỉ định kèm theo</label>
+                        <button type="button" id="addMedicineBtn" onclick="addMedicineRow()" disabled
+                                class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-medium transition shadow-sm">
+                            + Thêm thuốc vào đơn
+                        </button>
+                    </div>
+
+                    <div id="prescriptionContainer" class="space-y-3 min-h-[60px] p-3 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                        <p class="text-xs text-slate-400 text-center py-4 id-empty-text">Đơn thuốc hiện tại đang trống.</p>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" disabled
+                        class="w-full bg-slate-400 text-white font-bold py-3 rounded-xl shadow cursor-not-allowed transition-all text-sm tracking-wide">
+                    Xác nhận ký tên & Lưu kết quả khám bệnh
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<select id="masterMedicineSelect" class="hidden">
+    <option th:each="med : ${availableMedicines}" th:value="${med.id}" th:text="${med.name} + ' (Tồn: ' + ${med.quantityInStock} + ' viên)'"></option>
+</select>
+
+<script>
+    function selectAppointment(element) {
+        const appId = element.getAttribute('data-id');
+        const patientName = element.getAttribute('data-name');
+
+        document.getElementById('submitAppId').value = appId;
+        const infoBox = document.getElementById('patientInfoAlert');
+
+        infoBox.className = "p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm animate-fadeIn";
+        infoBox.innerHTML = `<i class="material-icons-round text-emerald-600 text-base">check_circle</i> <span>Đang tiếp nhận điều trị ca khám: <strong>#${appId}</strong> - Bệnh nhân: <strong>${patientName}</strong></span>`;
+
+        document.getElementById('symptomsField').disabled = false;
+        document.getElementById('symptomsField').classList.remove('bg-slate-50', 'text-slate-400');
+        document.getElementById('addMedicineBtn').disabled = false;
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = false;
+        submitBtn.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 text-sm tracking-wide cursor-pointer flex justify-center items-center gap-1";
+    }
+
+    function addMedicineRow() {
+        const container = document.getElementById('prescriptionContainer');
+        const emptyText = container.querySelector('.id-empty-text');
+        if (emptyText) emptyText.remove();
+
+        const masterSelect = document.getElementById('masterMedicineSelect');
+        const rowId = Date.now();
+
+        const div = document.createElement('div');
+        div.id = `row-${rowId}`;
+        div.className = "flex gap-4 items-center bg-white p-3 rounded-lg border border-slate-200 shadow-sm";
+
+        div.innerHTML = `
+            <div class="flex-1">
+                <select name="medicineIds" required class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:ring-1 focus:ring-emerald-500">
+                    ${masterSelect.innerHTML}
+                </select>
+            </div>
+            <div class="w-28">
+                <input type="number" name="quantities" required min="1" value="1" placeholder="SL"
+                       class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-emerald-500 text-center font-semibold">
+            </div>
+            <button type="button" onclick="removeMedicineRow(${rowId})" class="text-red-500 hover:text-red-700 font-bold text-sm px-2">✕</button>
+        `;
+        container.appendChild(div);
+    }
+
+    function removeMedicineRow(rowId) {
+        document.getElementById(`row-${rowId}`).remove();
+        const container = document.getElementById('prescriptionContainer');
+        if (container.children.length === 0) {
+            container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4 id-empty-text">Đơn thuốc hiện tại đang trống.</p>';
+        }
+    }
+</script>
+</body>
+</html>
